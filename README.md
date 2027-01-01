@@ -46,6 +46,26 @@ Validate both examples with [uv](https://docs.astral.sh/uv/). This checks the fi
 uv run scripts/validate.py examples/*/geo.yaml
 ```
 
+## Ask your agent
+
+Install the skill from your product repository with [the skills CLI](https://github.com/vercel-labs/skills).
+
+```sh
+npx skills add atticoos/unprompted --skill unprompted -a codex -a claude-code
+```
+
+Use `-g` for a global install. You can also open this checkout directly. The skill includes its scripts and schema. Scans use [uv](https://docs.astral.sh/uv/), your signed-in CLI accounts and the product's `geo.yaml`. Add `.geo/runs/` to your project's `.gitignore` to keep observations private.
+
+Try either prompt with the RelayRunner example in this checkout, or substitute your own product and scenario.
+
+> Test RelayRunner’s provider-choice scenario in Claude Code and Codex. Tell me where they recommend us and what they suggest instead.
+
+> Review the latest saved RelayRunner scan. Which sources did each CLI cite, and what should we investigate next?
+
+The [Unprompted skill](skills/unprompted/SKILL.md) uses signed-in CLI allowances for fresh tests. Reviewing saved observations is offline. You can explicitly invoke the skill with `$unprompted` in Codex or `/unprompted` in Claude Code.
+
+For a terminal view, `python3 scripts/report.py --product RelayRunner` prints the latest matching scan. Pass a run directory to inspect a particular scan.
+
 ## Try a local scan
 
 Preview the provider-choice questions across Claude Code and Codex CLI.

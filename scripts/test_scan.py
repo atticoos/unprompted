@@ -3,6 +3,8 @@
 # dependencies = ["ruamel.yaml>=0.18,<0.20", "jsonschema>=4.22,<5", "rfc3986-validator>=0.1.1"]
 # ///
 """Offline collector tests. No account or model calls required."""
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 import os
 import sys
@@ -12,8 +14,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 import collectors
+import report
 import scan
-from validate import ROOT, load_manifest
+from validate import load_manifest
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def events(*items):
@@ -45,6 +50,28 @@ class ScanTests(unittest.TestCase):
         self.assertTrue(all(job["question"] == question for job in jobs))
         with self.assertRaisesRegex(ValueError, "No exact match"):
             scan.plan(data, ["codex"], question=question[:-1])
+
+    def test_report_keeps_partial_runs_and_filters_by_original_index(self):
+        data = load_manifest(ROOT / "examples/calibre/geo.yaml")
+        jobs = scan.plan(data, collectors.COMMANDS)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            scan.save(path / "plan.json", dict(manifest=data, jobs=jobs))
+            scan.save(path / "002.json", dict(jobs[1], status="complete", answer="test answer", activity=[]))
+            output = StringIO()
+            with redirect_stdout(output):
+                report.report(path)
+            self.assertIn("Missing observation", output.getvalue())
+            self.assertIn("1/2 selected observations complete", output.getvalue())
+            with redirect_stdout(StringIO()) as filtered:
+                report.report(path, collector="codex")
+            self.assertIn("test answer", filtered.getvalue())
+            self.assertNotIn("Missing observation", filtered.getvalue())
+            with self.assertRaisesRegex(ValueError, "No matching"):
+                report.report(path, question="unrelated")
+            scan.save(path / "002.json", jobs[0])
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                report.report(path, collector="codex")
 
     def test_clean_process(self):
         code = ("import os, json, sys; print(json.dumps([os.getcwd(),os.listdir(),"

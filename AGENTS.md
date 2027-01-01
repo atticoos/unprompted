@@ -20,3 +20,7 @@ uv run scripts/test_scan.py
 ```
 
 A scan without `--live` previews the questions. Live scans use the signed-in accounts' allowances. Keep private observations under `.geo/runs/` out of commits.
+
+## Discovery requests
+
+For natural-language requests to test product discovery or explain saved results, follow [skills/unprompted/SKILL.md](skills/unprompted/SKILL.md). Reviewing previous answers never requires a live scan.
