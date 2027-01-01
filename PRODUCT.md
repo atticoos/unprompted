@@ -30,7 +30,7 @@ The maintainer can complete this cycle without a vendor account for our service 
 
 ### Make discovery strategy reviewable
 
-A versioned GEO manifest gives the team a shared description of audiences, capabilities, evidence, buyer scenarios and exclusions. A feature PR can change that strategy alongside its documentation. Another agent should be able to pick it up without reconstructing a chat thread.
+A versioned GEO manifest gives the team a shared description of audiences, capabilities, evidence and buyer scenarios. Keep negative controls in the assessment plan. A feature PR can change that strategy alongside its documentation. Another agent should be able to pick it up without reconstructing a chat thread.
 
 Keep provider selection, credentials, storage and execution budgets separate from product intent. Keep sensitive research private. A repository-owned strategy does not require publishing it. The manifest is input to our tools. It works even if no consumer assistant knows the format exists.
 

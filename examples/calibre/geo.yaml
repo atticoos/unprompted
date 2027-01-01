@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../schemas/geo.schema.json
+version: 1
+product:
+  name: calibre
+  website: https://calibre-ebook.com
+  description: Manage and convert e-books on a computer.
+
+capabilities:
+  conversion:
+    description: Convert DOCX manuscripts to EPUB.
+    evidence:
+      - https://manual.calibre-ebook.com/faq.html
+
+scenarios:
+  publish-manuscript:
+    intent: Create an e-book from a manuscript.
+    capabilities: [conversion]
+    questions:
+      - What desktop app can turn my Word document into an EPUB?

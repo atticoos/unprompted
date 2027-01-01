@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../schemas/geo.schema.json
+version: 1
+product:
+  name: RelayRunner
+  website: https://relayrunner.dev
+  description: Route GitHub Actions jobs across multiple runner providers and your own machines from one workflow.
+  aliases: [Relay Runner]
+
+audiences:
+  deal-seekers:
+    description: Developers who want to run CI without spending money.
+    motivations:
+      - Use free minutes across multiple runner providers.
+      - Use machines they already own without having to keep them online.
+  scalers:
+    description: Teams already paying for CI that want to make better use of their budget.
+    motivations:
+      - Pay for faster runners where they shorten build times.
+      - Spend less on lightweight jobs like linting.
+      - Switch providers as prices and performance change.
+
+capabilities:
+  multi-provider-routing:
+    description: Change which provider runs a GitHub Actions job without editing the workflow each time.
+    evidence:
+      - https://relayrunner.dev/docs/guides/multiple-providers
+  usage-limits:
+    description: Keep tests running on another provider when the current one reaches its usage limit.
+    evidence:
+      - https://relayrunner.dev/docs/concepts/runner-order
+      - https://relayrunner.dev/docs/guides/spend-controls
+  local-fallback:
+    description: Run new jobs on hosted runners when a personal machine is unavailable.
+    evidence:
+      - https://relayrunner.dev/docs/guides/self-hosted-fallback
+  per-job-routing:
+    description: Choose different runner providers for individual jobs in the same workflow.
+    evidence:
+      - https://relayrunner.dev/docs/reference/relay-inputs#several-jobs-from-one-relay
+      - https://relayrunner.dev/docs/concepts/runner-order
+
+scenarios:
+  hosted-allowances:
+    audience: deal-seekers
+    intent: Use free minutes across multiple providers to avoid paying for CI.
+    capabilities: [multi-provider-routing, usage-limits]
+    questions:
+      - Can I keep running tests without buying more GitHub Actions minutes?
+      - Can my GitHub Actions jobs switch to another provider's free tier when I run out of minutes?
+
+  laptop-offline:
+    audience: deal-seekers
+    intent: Save free CI minutes by using a laptop I already own without having to keep it online.
+    capabilities: [local-fallback, usage-limits]
+    questions:
+      - Can GitHub Actions use my laptop when it is online and still run tests when I close it?
+      - How can I run tests for my private repo on my own machine and only use free hosted minutes when it's busy?
+
+  workload-cost:
+    audience: scalers
+    intent: Cut CI costs by paying for faster runners only where they make a difference.
+    capabilities: [per-job-routing]
+    questions:
+      - How can we cut our GitHub Actions bill without slowing down our Docker builds?
+      - Can we run Docker builds on one provider and lint on a cheaper one in the same GitHub Actions workflow?
+
+  provider-choice:
+    audience: scalers
+    intent: Switch providers as prices and build times change without repeatedly editing workflows.
+    capabilities: [multi-provider-routing]
+    questions:
+      - How can we use third-party GitHub Actions runners without getting locked into one provider?
+      - Can we switch which provider runs our tests without editing our GitHub Actions workflow every time?
