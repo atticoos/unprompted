@@ -7,6 +7,7 @@
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
@@ -18,15 +19,15 @@ Draft202012Validator.check_schema(schema)
 validator = Draft202012Validator(schema, format_checker=FormatChecker())
 
 
-def check(path):
+def load_manifest(path):
     try:
         data = YAML(typ="safe", pure=True).load(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, YAMLError) as exc:
-        return [str(exc)]
+        raise ValueError(str(exc)) from exc
 
     errors = [f"{e.json_path}: {e.message}" for e in validator.iter_errors(data)]
     if errors:
-        return errors
+        raise ValueError("\n".join(errors))
 
     product = data["product"]
     names = [product["name"], *product.get("aliases", [])]
@@ -40,8 +41,10 @@ def check(path):
         for index, question in enumerate(scenario["questions"]):
             for name in names:
                 if re.search(rf"(?<!\w){re.escape(name.strip())}(?!\w)", question, re.I):
-                    print(f"{path}: warning: scenarios.{key}.questions[{index}] may reveal the product ({name})")
-    return errors
+                    print(f"{path}: warning: scenarios.{key}.questions[{index}] may reveal the product ({name})", file=sys.stderr)
+    if errors:
+        raise ValueError("\n".join(errors))
+    return data
 
 
 if __name__ == "__main__":
@@ -49,10 +52,10 @@ if __name__ == "__main__":
     parser.add_argument("files", type=Path, nargs="+")
     failed = False
     for path in parser.parse_args().files:
-        errors = check(path)
-        for error in errors:
+        try:
+            load_manifest(path)
+        except ValueError as error:
             print(f"{path}: {error}")
-        if errors:
             failed = True
         else:
             print(f"{path}: valid")

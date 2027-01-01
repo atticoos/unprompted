@@ -46,6 +46,17 @@ Validate both examples with [uv](https://docs.astral.sh/uv/). This checks the fi
 uv run scripts/validate.py examples/*/geo.yaml
 ```
 
+## Try a local scan
+
+Preview the provider-choice questions across Claude Code and Codex CLI.
+
+```sh
+uv run scripts/scan.py examples/relayrunner/geo.yaml \
+  --scenario provider-choice --collector claude-code --collector codex
+```
+
+Add `--live` to run the previewed interviews and isolation checks using your signed-in accounts. Results stay in `.geo/runs/`. See the [collector guide](docs/collectors.md) for setup, subscription usage and isolation limits.
+
 ## Background
 
 Read the [product brief](PRODUCT.md) and [opportunity assessment](opportunity.md) for the thinking behind Unprompted.
